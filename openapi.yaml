@@ -1,0 +1,984 @@
+openapi: 3.0.3
+info:
+  title: Decoration Backend API
+  description: OpenAPI 3 specification generated from project routes, controllers and models.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server (API mounted under /api)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          nullable: true
+        count:
+          type: integer
+          nullable: true
+
+    CategoryCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    Category:
+      allOf:
+        - $ref: '#/components/schemas/CategoryCreate'
+        - type: object
+          properties:
+            id:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+
+    InventoryItemCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        category_id:
+          type: integer
+        unit:
+          type: string
+        storage_location:
+          type: string
+        notes:
+          type: string
+        quantity_available:
+          type: number
+        total_stock:
+          type: number
+
+    InventoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category_id:
+          type: integer
+        category_name:
+          type: string
+        storage_location:
+          type: string
+        notes:
+          type: string
+        item_image:
+          type: string
+        available_quantity:
+          type: number
+        total_stock:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+
+    StockCreate:
+      type: object
+      required: [item_id, quantity_available]
+      properties:
+        item_id:
+          type: integer
+        quantity_available:
+          type: number
+        total_stock:
+          type: number
+
+    Stock:
+      type: object
+      properties:
+        id:
+          type: integer
+        item_id:
+          type: integer
+        quantity_available:
+          type: number
+        total_stock:
+          type: number
+        quantity_used:
+          type: number
+        item_name:
+          type: string
+        category_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    StockSummaryItem:
+      type: object
+      properties:
+        item_id:
+          type: integer
+        item_name:
+          type: string
+        category_name:
+          type: string
+        quantity_available:
+          type: number
+        total_stock:
+          type: number
+        quantity_used:
+          type: number
+        stock_percentage:
+          type: number
+
+    UserCreate:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, viewer]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    EventCreate:
+      type: object
+      properties:
+        template_id:
+          type: integer
+        year_id:
+          type: integer
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+        description:
+          type: string
+        cover_image:
+          type: string
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        template_id:
+          type: integer
+        year_id:
+          type: integer
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+        description:
+          type: string
+        cover_image:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    GalleryImageCreate:
+      type: object
+      properties:
+        event_id:
+          type: integer
+        notes:
+          type: string
+        image_url:
+          type: string
+
+    GalleryImage:
+      type: object
+      properties:
+        id:
+          type: integer
+        event_id:
+          type: integer
+        image_url:
+          type: string
+        notes:
+          type: string
+        uploaded_at:
+          type: string
+          format: date-time
+
+    CostItemCreate:
+      type: object
+      required: [event_id, description, amount]
+      properties:
+        event_id:
+          type: integer
+        description:
+          type: string
+        amount:
+          type: number
+        document_url:
+          type: string
+        document_type:
+          type: string
+
+    CostItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        event_id:
+          type: integer
+        description:
+          type: string
+        amount:
+          type: number
+        document_url:
+          type: string
+        document_type:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    IssuanceCreate:
+      type: object
+      properties:
+        event_id:
+          type: integer
+        item_id:
+          type: integer
+        quantity_issued:
+          type: number
+        notes:
+          type: string
+
+    Issuance:
+      type: object
+      properties:
+        id:
+          type: integer
+        event_id:
+          type: integer
+        item_id:
+          type: integer
+        quantity_issued:
+          type: number
+        notes:
+          type: string
+        issued_at:
+          type: string
+          format: date-time
+
+    Tool:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    ToolInventoryCreate:
+      type: object
+      properties:
+        tool_id:
+          type: integer
+        quantity_available:
+          type: number
+        condition:
+          type: string
+
+    ToolInventory:
+      type: object
+      properties:
+        id:
+          type: integer
+        tool_id:
+          type: integer
+        quantity_available:
+          type: number
+        condition:
+          type: string
+
+    EventTemplate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    Year:
+      type: object
+      properties:
+        id:
+          type: integer
+        year_name:
+          type: string
+        event_template_id:
+          type: integer
+
+security:
+  - bearerAuth: []
+
+paths:
+  /inventory/categories/create:
+    post:
+      summary: Create category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/categories/getAll:
+    post:
+      summary: Get all categories
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+
+  /inventory/items/create:
+    post:
+      summary: Create inventory item (form-data or JSON)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                category_id:
+                  type: integer
+                unit:
+                  type: string
+                storage_location:
+                  type: string
+                notes:
+                  type: string
+                quantity_available:
+                  type: number
+                total_stock:
+                  type: number
+                item_image:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryItemCreate'
+      responses:
+        '201':
+          description: Inventory item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/items/getAll:
+    post:
+      summary: Get all inventory items
+      responses:
+        '200':
+          description: Inventory items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InventoryItem'
+                  count:
+                    type: integer
+
+    /inventory/items/getById:
+      post:
+        summary: "Get inventory item by id (body: { id })"
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+      responses:
+        '200':
+          description: Inventory item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/create:
+    post:
+      summary: Create stock record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCreate'
+      responses:
+        '201':
+          description: Stock created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/getByItemId:
+    post:
+      summary: Get stock by item id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item_id:
+                  type: integer
+      responses:
+        '200':
+          description: Stock record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/update:
+    post:
+      summary: Update stock (quantity and/or total)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item_id:
+                  type: integer
+                quantity_available:
+                  type: number
+                total_stock:
+                  type: number
+      responses:
+        '200':
+          description: Stock updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/getAll:
+    post:
+      summary: Get stock for all items
+      responses:
+        '200':
+          description: All stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/updateTotalStock:
+    post:
+      summary: Update only total_stock for an item
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item_id:
+                  type: integer
+                total_stock:
+                  type: number
+      responses:
+        '200':
+          description: Total stock updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /inventory/stock/summary:
+    post:
+      summary: Get stock summary
+      responses:
+        '200':
+          description: Stock summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockSummaryItem'
+
+  /inventory/stock/lowStock:
+    post:
+      summary: "Get low stock items (body: { threshold })"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                threshold:
+                  type: number
+      responses:
+        '200':
+          description: Low stock items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /events/getAll:
+    post:
+      summary: Get all events
+      responses:
+        '200':
+          description: Events list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+
+  /events/getById:
+    post:
+      summary: "Get event by id (body: { id })"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+      responses:
+        '200':
+          description: Event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /events/create:
+    post:
+      summary: Create event (supports multipart/form-data for cover image)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                template_id:
+                  type: integer
+                year_id:
+                  type: integer
+                date:
+                  type: string
+                location:
+                  type: string
+                description:
+                  type: string
+                cover_image:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreate'
+      responses:
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+
+  /gallery/design:
+    post:
+      summary: Upload design images (multipart/form-data)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: integer
+                notes:
+                  type: string
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Uploaded design images
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /gallery/final:
+    post:
+      summary: Upload final images (multipart/form-data)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: integer
+                description:
+                  type: string
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Uploaded final images
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /gallery/event/images:
+    post:
+      summary: "Get event images (body: { event_id })"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: integer
+      responses:
+        '200':
+          description: Event images
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /costs/getEventCostItems:
+    post:
+      summary: Get cost items for an event
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: integer
+      responses:
+        '200':
+          description: Cost items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /costs/create:
+    post:
+      summary: Create cost item (supports file upload)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: integer
+                description:
+                  type: string
+                amount:
+                  type: number
+                document:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostItemCreate'
+      responses:
+        '201':
+          description: Cost item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /issuance/materials:
+    post:
+      summary: Create material issuance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssuanceCreate'
+      responses:
+        '201':
+          description: Issuance created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issuance'
+
+  /issuance/materials/getAll:
+    post:
+      summary: Get all material issuances
+      responses:
+        '200':
+          description: Issuances
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /tools/getAll:
+    post:
+      summary: Get all tools
+      responses:
+        '200':
+          description: Tools list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /tools/create:
+    post:
+      summary: Create tool
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Tool created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tool'
+
+  /tools/inventory:
+    post:
+      summary: Create tool inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ToolInventoryCreate'
+      responses:
+        '201':
+          description: Tool inventory created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolInventory'
+
+  /users/create:
+    post:
+      summary: Create user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /users/getAll:
+    post:
+      summary: Get all users
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /users/login:
+    post:
+      summary: Login user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /dashboard/stats:
+    post:
+      summary: Get dashboard statistics
+      responses:
+        '200':
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /event-templates/getAll:
+    post:
+      summary: Get event templates
+      responses:
+        '200':
+          description: Event templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventTemplate'
+
+  /years/getAll:
+    post:
+      summary: Get years
+      responses:
+        '200':
+          description: Years
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Year'
+
+  /materials/getAll:
+    post:
+      summary: Get all materials
+      responses:
+        '200':
+          description: Materials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /materials/create:
+    post:
+      summary: Create material
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, category_id, unit]
+              properties:
+                name:
+                  type: string
+                category_id:
+                  type: integer
+                unit:
+                  type: string
+                storage_location:
+                  type: string
+                notes:
+                  type: string
+      responses:
+        '201':
+          description: Material created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+tags:
+  - name: inventory
+  - name: events
+  - name: gallery
+  - name: users
+  - name: costs
+  - name: issuance
+  - name: tools
+  - name: dashboard
+  - name: templates
+  - name: years
